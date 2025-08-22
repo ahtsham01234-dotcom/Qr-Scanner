@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI QR Link Generator</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin: 20px; }
+        #qr-reader { width: 80%; max-width: 400px; margin: 20px auto; border: 2px solid #ccc; }
+        #result { margin-top: 20px; font-weight: bold; }
+        input { font-size: 1.2em; padding: 10px; margin-bottom: 20px; width: 80%; max-width: 300px; }
+        a {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 15px 25px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>UPI QR Link Generator 📱</h1>
+    
+    <div id="qr-reader"></div>
+    
+    <label for="amount">Enter Amount (₹):</label><br>
+    <input type="number" id="amount" placeholder="e.g., 100" value="1">
+    
+    <div id="result">
+        <p>Scan a UPI QR code to generate a payment link.</p>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <script>
+        function onScanSuccess(decodedText, decodedResult) {
+            // The decodedText usually contains a full UPI string. 
+            // We need to extract the Payee Address (pa).
+            const urlParams = new URL(decodedText).searchParams;
+            const upiId = urlParams.get('pa');
+
+            if (!upiId) {
+                document.getElementById('result').innerHTML = `<p style="color:red;">Error: Not a valid UPI QR code.</p>`;
+                return;
+            }
+
+            // Get the amount from the input field
+            const amount = document.getElementById('amount').value;
+
+            // Construct the final UPI link
+            const upiLink = `upi://pay?pa=${upiId}&am=${amount}&cu=INR`;
+
+            // Display the clickable link
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <p>UPI ID Found: ${upiId}</p>
+                <a href="${upiLink}">Pay ₹${amount} Now</a>
+            `;
+            
+            // Optional: Stop the scanner after a successful scan
+            html5QrcodeScanner.clear();
+        }
+
+        function onScanFailure(error) {
+            // This function is called when a scan fails, but we can ignore it for a continuous scan.
+            // console.warn(`QR code scan failed: ${error}`);
+        }
+
+        // Initialize the scanner
+        let html5QrcodeScanner = new Html5QrcodeScanner(
+            "qr-reader", 
+            { fps: 10, qrbox: {width: 250, height: 250} }, 
+            /* verbose= */ false);
+            
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    </script>
+
+</body>
+</html>
