@@ -56,64 +56,57 @@
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
     <script>
-        // Store the amount in a variable before scanning starts
+        // --- FIX: Declare the scanner variable in a higher scope ---
+        let html5QrcodeScanner;
+        
         let paymentAmount = 0;
 
         const startBtn = document.getElementById('start-scan-btn');
         const setupSection = document.getElementById('setup-section');
         const scannerSection = document.getElementById('scanner-section');
 
-        // --- Event Listener for the "Start Scan" button ---
         startBtn.addEventListener('click', () => {
             paymentAmount = document.getElementById('amount').value;
-
-            // Simple validation
             if (!paymentAmount || paymentAmount <= 0) {
                 alert("Please enter a valid amount greater than zero.");
                 return;
             }
 
-            // Hide the setup section and show the scanner
             setupSection.style.display = 'none';
             scannerSection.style.display = 'block';
-
-            // Initialize and render the scanner
-            const html5QrcodeScanner = new Html5QrcodeScanner(
+            
+            // Initialize the scanner object here
+            html5QrcodeScanner = new Html5QrcodeScanner(
                 "qr-reader", 
                 { 
                     fps: 10, 
                     qrbox: {width: 250, height: 250}
-                    // The 'facingMode' option has been removed to restore default camera behavior
                 }, 
                 /* verbose= */ false
             );
             html5QrcodeScanner.render(onScanSuccess, onScanFailure);
         });
 
-
         function onScanSuccess(decodedText, decodedResult) {
             try {
-                // The decodedText is a UPI string like "upi://pay?pa=..."
-                // We parse it as a URL to safely extract the parameters.
                 const urlParams = new URL(decodedText).searchParams;
                 const upiId = urlParams.get('pa');
 
                 if (!upiId) {
-                    throw new Error("Payee address (pa) not found in QR code.");
+                    throw new Error("Payee address (pa) not found.");
                 }
 
-                // Construct the final UPI link using the amount we saved earlier
                 const upiLink = `upi://pay?pa=${upiId}&am=${paymentAmount}&cu=INR`;
-
-                // Display the clickable link as a big button
                 const resultDiv = document.getElementById('result');
                 resultDiv.innerHTML = `
                     <p>UPI ID: ${upiId}</p>
                     <a href="${upiLink}" class="action-btn">Pay ₹${paymentAmount} Now</a>
                 `;
 
-                // Stop the scanner and camera feed
-                decodedResult.result.scanner.clear();
+                // --- FIX: Stop the scanner using the accessible variable ---
+                html5QrcodeScanner.clear().catch(error => {
+                    console.error("Failed to clear scanner.", error);
+                });
                 
             } catch (error) {
                 document.getElementById('result').innerHTML = `<p style="color:red;">Error: Not a valid UPI QR code. ${error.message}</p>`;
@@ -121,7 +114,7 @@
         }
 
         function onScanFailure(error) {
-            // This can be ignored for continuous scanning.
+            // This can be ignored.
         }
     </script>
 
