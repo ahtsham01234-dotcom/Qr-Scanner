@@ -53,7 +53,7 @@
         </div>
     </div>
 
-    <script src="https://unpkg.com/html5-qrcode" type="text-javascript"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
     <script>
         // Store the amount in a variable before scanning starts
@@ -82,9 +82,8 @@
                 "qr-reader", 
                 { 
                     fps: 10, 
-                    qrbox: {width: 250, height: 250},
-                    // --- This is the key change for the back camera ---
-                    facingMode: "environment" 
+                    qrbox: {width: 250, height: 250}
+                    // The 'facingMode' option has been removed to restore default camera behavior
                 }, 
                 /* verbose= */ false
             );
@@ -114,9 +113,7 @@
                 `;
 
                 // Stop the scanner and camera feed
-                if (decodedResult.result.scanner) {
-                    decodedResult.result.scanner.clear();
-                }
+                decodedResult.result.scanner.clear();
                 
             } catch (error) {
                 document.getElementById('result').innerHTML = `<p style="color:red;">Error: Not a valid UPI QR code. ${error.message}</p>`;
